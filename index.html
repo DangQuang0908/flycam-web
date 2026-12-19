@@ -312,12 +312,15 @@ body.touch .joy span{display:none}
       <button class="big" id="bStart">Bay ngay</button>
       <button class="big hide" id="bRent" style="background:#1e88e5">Thuê máy</button>
       <button class="sec hide" id="bReset">Đặt lại về điểm cất cánh</button>
+      <button class="sec" id="bCareer" style="border-color:#ffd60a">💼 Chơi chế độ Đời thật (Career)</button>
       <button class="sec" id="bSet">Đồ hoạ, thời tiết &amp; cài đặt</button>
       <button class="sec" id="bPad">Cài đặt tay cầm</button>
+      <button class="sec hide" id="bDji">🎮 Kết nối tay cầm DJI</button>
       <button class="sec" id="bJoy">Joystick ảo: <b id="joyState">tự động</b></button>
       <button class="sec" id="bWalk">🚶 Đi dạo · gặp hội nhóm</button>
       <button class="sec" id="bDiy">🔧 Xưởng tự ráp (DIY)</button>
     </div>
+    <p class="note hide" id="djiSt" role="status" style="opacity:1"></p>
     <div id="dlWrap"><h2>Tải game về máy</h2><div class="chips" id="dlBtns">
       <button class="chip" data-os="android"><b>🤖 Android</b><small>Cài như app, chơi toàn màn hình</small></button>
       <button class="chip" data-os="windows"><b>🪟 Windows</b><small>Cài vào máy, có biểu tượng ngoài màn hình</small></button>
@@ -422,6 +425,8 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px}
 <div id="rpBar" class="hide"><b>▶ XEM LẠI</b><i><u id="rpP"></u></i><span>chạm để thoát</span></div>
 <div id="view" class="hide"><img id="viewImg" alt="Ảnh chụp từ flycam"><video id="viewVid" controls playsinline class="hide"></video><button class="big" id="bViewX">Đóng</button></div>
 
+<script>document.documentElement.setAttribute('data-dji-no-button','')</script>
+<script src="dji-rc.js" charset="utf-8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1364,19 +1369,20 @@ const PROFILES={xbox:{n:'Xbox',btn:['A','B','X','Y','LB','RB','LT','RT','View','
   ps:{n:'PlayStation',btn:['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','↑','↓','←','→']},
   sw:{n:'Switch Pro / 2 Joy-Con đã gộp',btn:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3','↑','↓','←','→']},
   jc2:{n:'2 Joy-Con riêng (Android)',btn:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3','↑','↓','←','→']},
+  dji:{n:'DJI Mavic Mini / Mini SE',btn:[]},
   gen:{n:'Tay cầm khác',btn:[]}};
 const ACTIONS=[['take','Cất / hạ cánh'],['rth','Về nhà (RTH)'],['cam','Đổi góc nhìn'],['mode','Đổi chế độ bay'],['gimUp','Gimbal lên'],['gimDn','Gimbal xuống'],
   ['shot','Chụp ảnh'],['rec','Quay video'],['qs','Bay thông minh'],['menu','Mở menu / bay tiếp'],['reset','Đặt lại / thay pin']];
 const DEFBTN={take:0,rth:1,cam:2,mode:3,gimDn:4,gimUp:5,rec:6,shot:7,reset:8,menu:9,qs:-1};
 let btnMap=Object.assign({},DEFBTN,store.get('fc_btnmap',{})),profById=store.get('fc_padprof',{}),curPadId='',listenAct=null,pickShown={};
-function guessProfile(id,n){id=(id||'').toLowerCase();
+function guessProfile(id,n){id=(id||'').toLowerCase();if(/^dji/.test(id))return 'dji';
   if(/joy-?con/.test(id)&&n>1&&!/l\+r|\(l\/r\)|pair|combined/.test(id))return 'jc2';
   if(/xbox|xinput|045e/.test(id))return 'xbox';if(/dualsense|dualshock|playstation|054c|wireless controller/.test(id))return 'ps';
   if(/nintendo|joy-?con|pro controller|057e/.test(id))return 'sw';return 'gen'}
 function curProfile(){return profById[curPadId]||'gen'}
-function glyph(i){if(i==null||i<0)return '';const P=PROFILES[curProfile()];return P.btn[i]||('Nút '+(i+1))}
+function glyph(i){if(i==null||i<0||curProfile()==='dji')return '';const P=PROFILES[curProfile()];return P.btn[i]||('Nút '+(i+1))}
 function getPads(){const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected):[];return ps}
-function readPad(){const pads=getPads();if(!pads.length)return null;let p=pads[0];
+function readPad(){const pads=getPads();if(!pads.length)return null;let p=pads.find(g=>/^DJI/.test(g.id))||pads[0];
   if(!padActive||curPadId!==p.id){curPadId=p.id;if(!padActive)setPad(true,p.id);onPadSeen(p.id,pads.length)}
   let axes=p.axes,btn=p.buttons.map(x=>x.pressed);
   if(curProfile()==='jc2'&&pads.length>1){const L=pads.find(g=>/\(l\)|left/i.test(g.id))||pads[0],Rp=pads.find(g=>g!==L)||pads[1];
@@ -1391,9 +1397,9 @@ function readPad(){const pads=getPads();if(!pads.length)return null;let p=pads[0
     if(edge(btnMap.qs))$('qsPanel').classList.toggle('hide');if(edge(btnMap.menu))openMenu()}
   else if(!playing&&!padOpen&&edge(btnMap.menu)&&$('padPick').classList.contains('hide'))$('bStart').click();
   const used=Object.values(btnMap);
-  out.g=(held(btnMap.gimUp)?1:0)-(held(btnMap.gimDn)?1:0)+(!used.includes(12)&&btn[12]?1:0)-(!used.includes(13)&&btn[13]?1:0);
+  out.g=(held(btnMap.gimUp)?1:0)-(held(btnMap.gimDn)?1:0)+(!used.includes(12)&&btn[12]?1:0)-(!used.includes(13)&&btn[13]?1:0)+(/^DJI/.test(p.id)&&window.DJIRC?dz(DJIRC.sticks.cam):0);
   padPrev=btn;out.pad=p;out.axes=axes;return out}
-function onPadSeen(id,n){if(!profById[id]){profById[id]=guessProfile(id,n);store.set('fc_padprof',profById);if(!pickShown[id]){pickShown[id]=1;showPick(id)}}updatePadLabels()}
+function onPadSeen(id,n){if(!profById[id]){profById[id]=guessProfile(id,n);store.set('fc_padprof',profById);if(!pickShown[id]&&profById[id]!=='dji'){pickShown[id]=1;showPick(id)}}updatePadLabels()}
 let pickWasPlaying=false;
 function showPick(id){pickWasPlaying=playing;if(playing)playing=false;$('pickId').textContent=id;
   $('pickChips').innerHTML=Object.keys(PROFILES).map(k=>`<button class="chip${profById[id]===k?' on':''}" data-p="${k}"><b>${PROFILES[k].n}</b>${profById[id]===k?'<small>Web đoán là loại này</small>':''}</button>`).join('');
@@ -1535,7 +1541,7 @@ function returnRent(k,why){const r=CAR.rent&&CAR.rent[k];if(!r)return;delete CAR
 setInterval(()=>{try{if(!REALM()||!CAR.rent)return;for(const k in CAR.rent){const r=CAR.rent[k],left=r.until-Date.now(),flying=spec&&spec.key===k&&S&&playing&&!S.crashed&&S.phase!=='landed';
     if(left<=120000&&left>119000)toast('Còn 2 phút hết giờ thuê '+DRONES[k].name+' – bay về đi!',true);
     if(left<=0){if(flying){r.late+=rentRate(k)/15/60*3;if(!r.lw){r.lw=1;toast('HẾT GIỜ THUÊ! Hạ cánh trả máy ngay – trễ mỗi giây đều bị tính tiền',true)}saveCar()}else returnRent(k,'hết giờ')}}}catch(e){}},1000);
-function renderCar(){const real=REALM();$('carBar').classList.toggle('hide',!real);$('jobWrap').classList.toggle('hide',!real);$('misWrap').classList.toggle('hide',real);
+function renderCar(){const real=REALM();$('carBar').classList.toggle('hide',!real);$('jobWrap').classList.toggle('hide',!real);$('misWrap').classList.toggle('hide',real);$('bCareer').classList.toggle('hide',real);
   if(real){$('carBar').innerHTML=`<span>Tiền: <b>${vnd(CAR.money)}</b></span>${CAR.debt?`<span class="debt">Nợ: <b>${vnd(CAR.debt)}</b></span>`:''}<span style="opacity:.7;font-size:13px">Đã kiếm ${vnd(CAR.earned)} · ${CAR.jobsDone} việc</span><button class="sec" id="bBank">Ngân hàng</button><button class="sec" id="bShop">Nâng cấp máy</button><button class="sec" id="bMode">Đổi chế độ</button>`;
     $('bBank').onclick=openBank;$('bShop').onclick=openShop;$('bMode').onclick=()=>$('modeSel').classList.remove('hide');renderJobs()}
   else if($('carBar'))$('carBar').innerHTML='';
@@ -1546,9 +1552,9 @@ function openBank(){interest();const B=$('bankB');B.innerHTML=`<div class="brow"
   const loan=n=>{if(CAR.debt+n>LOANMAX){toast('Ngân hàng từ chối: vượt hạn mức vay',true);return}CAR.debt+=n;CAR.money+=n;saveCar();toast('Đã vay '+vnd(n));openBank();renderCar()};
   $('bk5').onclick=()=>loan(5e6);$('bk20').onclick=()=>loan(20e6);$('bkPay').onclick=()=>{const n=Math.min(CAR.money,CAR.debt);if(!n){toast('Không có tiền để trả',true);return}CAR.money-=n;CAR.debt-=n;saveCar();toast('Đã trả '+vnd(n));openBank();renderCar()};
   $('bank').classList.remove('hide')}
-$('bRent').onclick=openRent;$('bankX').onclick=()=>$('bank').classList.add('hide');
+$('bCareer').onclick=()=>$('modeSel').classList.remove('hide');$('bRent').onclick=openRent;$('bankX').onclick=()=>$('bank').classList.add('hide');
 document.querySelectorAll('#modeSel .mbtn').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='real'&&!CAR.mode)Object.assign(CAR,{money:10e6,debt:0,owned:{minise:{},e88:{}},earned:0,jobsDone:0});CAR.mode=m;
-  if(m==='real'&&!CAR.owned[droneKey])droneKey='minise';saveCar();$('modeSel').classList.add('hide');renderCar();renderCards();if(m==='real')toast('Đời thật: bạn có '+vnd(CAR.money)+', một con Mini SE cũ và một con E88. Nhận việc quay để kiếm tiền!')});
+  if(m==='real'){mission='free';if(!CAR.owned[droneKey])droneKey=CAR.owned.minise?'minise':Object.keys(CAR.owned)[0]||'minise'}saveCar();$('modeSel').classList.add('hide');renderCar();renderCards();if(m==='real')toast('Đời thật: bạn có '+vnd(CAR.money)+', một con Mini SE cũ và một con E88. Nhận việc quay để kiếm tiền!')});
 // jobs
 const JOBT={town:[['Quay phóng sự đám cưới ở làng','Nhà cô dâu',-157,-155,25,10,45,2.2e6,55],['Quay dự án căn hộ cho bên bất động sản','Công ty BĐS Phú Thịnh',120,-120,30,40,110,6e6,70],
     ['Quay trận bóng đá thiếu nhi','CLB bóng đá phường',-45,-40,22,8,35,1.5e6,50],['Quay hồ nước buổi chiều cho kênh du lịch','Kênh "Đi đâu chơi"',-120,90,25,15,70,3e6,60]],
@@ -2252,6 +2258,9 @@ $('bStart').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();
   if(changed)toast(spec.type==='fpv'?'Bấm ARM rồi đẩy ga để bay':!spec.gps?'Máy không GPS: thả cần là máy vẫn trôi!':'Bấm Cất cánh hoặc đẩy ga lên để bay')};
 $('bReset').onclick=()=>{missionAtLoad=mission;loadDrone(droneKey);resume()};
 $('bMenu').onclick=openMenu;
+/* tay cầm DJI qua cáp USB (dji-rc.js) */
+if(window.DJIRC){const show=()=>{$('djiSt').textContent=DJIRC.status+(DJIRC.connected?' – cần trái: lên/xuống, xoay · cần phải: tiến/lùi, ngang · con lăn: gimbal':'');$('djiSt').classList.remove('hide');$('bDji').classList.toggle('hide',DJIRC.connected)};
+  $('bDji').classList.remove('hide');$('bDji').onclick=()=>DJIRC.connect();DJIRC.onchange=show}
 $('bJoy').onclick=()=>{joyPref={auto:'on',on:'off',off:'auto'}[joyPref];store.set('fc_joy',joyPref);applyTouch()};
 
 /* settings UI */

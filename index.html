@@ -1638,7 +1638,7 @@ function ticket(){const P=S.police;P.done=true;LAW.viol++;const k=spec.key;let f
     '. Tổng đã bị phạt: '+LAW.fines+' triệu. Ngoài đời: quay chụp bằng flycam khi chưa được phép bị phạt 8–9 triệu, nặng có thể tới 40 triệu và bị tịch thu máy.';
   $('bTurtle').classList.add('hide');$('crash').classList.remove('hide')}
 // ===== career ("Đời thật") mode: money, bank, shop, filming jobs =====
-const PRICE={miniplane:9e5,b737:2.2e12,trainer:3.5e6,flywing:8e6,plane3d:5e6,glider:4.5e6,kamikaze:9e6,bomber:70e6,minise:6e6,mini2:9e6,mini3:12e6,mini4:20e6,mini5:25e6,neo:5e6,flip:9e6,spark:5e6,air2s:22e6,air3s:30e6,mavic3:55e6,mavic4:60e6,phantom4:35e6,inspire3:400e6,matrice:250e6,agras:500e6,e88:5e5,e58:6e5,tello:2.5e6,hs720e:6e6,f11s:4e6,atom:7e6,autel:30e6,djifpv:25e6,avata2:22e6,fpv5:8e6,racer:6e6,whoop:3e6};
+const PRICE={miniplane:9e5,b737:3e10,trainer:3.5e6,flywing:8e6,plane3d:5e6,glider:4.5e6,kamikaze:9e6,bomber:70e6,minise:6e6,mini2:9e6,mini3:12e6,mini4:20e6,mini5:25e6,neo:5e6,flip:9e6,spark:5e6,air2s:22e6,air3s:30e6,mavic3:55e6,mavic4:60e6,phantom4:35e6,inspire3:400e6,matrice:250e6,agras:500e6,e88:5e5,e58:6e5,tello:2.5e6,hs720e:6e6,f11s:4e6,atom:7e6,autel:30e6,djifpv:25e6,avata2:22e6,fpv5:8e6,racer:6e6,whoop:3e6};
 for(const k in DRONES)if(DRONES[k].diy)PRICE[k]=DRONES[k].diy.cost;
 const CAR=Object.assign({mode:null,money:10e6,debt:0,owned:{minise:{},e88:{}},job:null,lastInt:Date.now(),earned:0,jobsDone:0,board:null},store.get('fc_car',{}));const saveCar=()=>store.set('fc_car',CAR);
 const REALM=()=>CAR.mode==='real',vnd=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
@@ -2090,8 +2090,31 @@ const SIDE=[
  {n:'💥 Diễn tập cảm tử',map:'range',dr:'kamikaze',rw:1.2e6,intro:[['Chỉ huy diễn tập','Lao drone cảm tử vào 1 xe bia. Bấm nút chụp ảnh để kích nổ.']],obj:[{t:'take',txt:'Cất cánh'},{t:'targets',n:1,txt:'Phá 1 mục tiêu'}],outro:[['Chỉ huy','Chính xác!']]},
  {n:'🛫 Chuyến bay chở khách ra đảo',map:'sky',dr:'b737',rw:5e7,intro:[['Hãng bay','Chuyến bay Hoa Sen → đảo Ngọc, 160 khách. Hạ cánh êm để nhận thưởng.']],obj:[{t:'take',alt:40,txt:'Cất cánh'},{t:'goto',x:SKYB.x-2600,z:SKYB.z,r:900,txt:'Bay tới hướng hạ cánh đảo Ngọc'},{t:'landat',x:SKYB.x,z:SKYB.z,r:1800,txt:'Hạ cánh đảo Ngọc'}],outro:[['Hãng bay','Hạ cánh êm ru! Tiền công phi công đây.']]},
  {n:'📮 Chở thư lên núi tuyết',map:'sky',dr:'glider',rw:3e6,intro:[['Bưu điện','Bản làng trên núi tuyết phía tây cần thư gấp. Tàu lượn có động cơ bay lâu, hợp lắm.']],obj:[{t:'take',alt:30,txt:'Cất cánh'},{t:'goto',x:-9000,z:0,r:700,txt:'Bay về dãy núi phía tây'},{t:'goto',x:0,z:60,r:700,txt:'Quay về sân bay Hoa Sen'}],outro:[['Bưu điện','Thư tới kịp, cả bản cảm ơn!']]}];
+const airAt=(x,z,alt,tx,tz,spd)=>{const dx=tx-x,dz=tz-z;S.yaw=Math.atan2(-dx,-dz);S.pitch=0;S.roll=0;S.q.setFromEuler(new T.Euler(0,S.yaw,0,'YXZ'));S.pos.set(x,groundH(x,z)+alt,z);const L=Math.hypot(dx,dz);S.vel.set(dx/L*spd,0,dz/L*spd);S.phase='fly';S.motors=true;S.kbUsed=1;S.kbThr=.6;S.hold=S.pos.y};
+const HOT=[
+ {n:'🛡 Đánh chặn bầy FPV cảm tử',map:'town',gun:1,shots:8,lim:300,rw:3e9,
+  intro:[['📺 Bản tin khẩn','Tàn dư Bóng Đêm thả cả bầy drone bay loạn trên thị trấn!'],['Trung tá Hùng','Cầm súng đánh chặn AI, bắn hạ 8 chiếc trong 5 phút. Đợi khung KHOÁ đỏ rồi mới bắn!']],
+  outro:[['Trung tá Hùng','Bầu trời sạch rồi! Thành phố nợ cậu một lần.']]},
+ {n:'🎯 Săn drone do thám trên núi',map:'mountain',gun:1,shots:6,lim:300,rw:2.5e9,
+  intro:[['Biên phòng','Drone do thám lạ bay quanh núi. Mang súng đánh chặn lên, hạ 6 chiếc.']],outro:[['Biên phòng','Đã thu hồi xác drone – có dữ liệu quý!']]},
+ {n:'✈ Giải cứu chuyến bay bị cướp',map:'sky',dr:'b737',lim:480,rw:8e9,setup:()=>airAt(3000,900,4000,SKYB.x,SKYB.z,90),
+  intro:[['🗼 Tháp Hoa Sen','KHẨN CẤP! Chuyến bay 737 bị khống chế, phi công bị thương!'],['Đặc nhiệm trên máy bay','Bọn cướp đã bị khống chế, nhưng cần người lái ngay. Cậu cầm lái!'],['🗼 Tháp','Đưa máy bay hạ cánh ở đảo Ngọc trong 8 phút trước khi hết nhiên liệu. Có thể bật lái tự động.']],
+  obj:[{t:'goto',x:SKYB.x-2600,z:SKYB.z,r:900,txt:'Bay về hướng hạ cánh đảo Ngọc'},{t:'landat',x:SKYB.x,z:SKYB.z,r:1800,txt:'Hạ cánh khẩn cấp đảo Ngọc'}],
+  outro:[['🗼 Tháp đảo Ngọc','160 hành khách an toàn! Cậu lên trang nhất mọi tờ báo!']]},
+ {n:'🛬 Hạ cánh khi chết cả 2 động cơ',map:'sky',dr:'b737',rw:6e9,setup:()=>{airAt(SKYB.x-10000,650,SKYB.z,SKYB.x,SKYB.z,80);S.engOut=1;toast('⚠ CẢ HAI ĐỘNG CƠ ĐÃ TẮT – chỉ còn lượn!',true)},
+  intro:[['Cơ phó','Chim bay vào cả 2 động cơ! Mất lực đẩy hoàn toàn!'],['🗼 Tháp đảo Ngọc','Cậu chỉ còn lượn. Giữ tốc độ, hạ dần, nhắm thẳng đường băng đảo Ngọc phía trước!']],
+  obj:[{t:'landat',x:SKYB.x,z:SKYB.z,r:1800,txt:'Lượn và hạ cánh đảo Ngọc (không có động cơ)'}],
+  outro:[['Báo chí','"Phép màu trên biển" – phi công hạ cánh an toàn khi chết cả 2 động cơ!']]},
+ {n:'🚨 Thoát vòng vây 5 sao',map:'town',dr:'racer',lim:240,rw:2e9,setup:()=>{S.wpts=0;S.wanted=0;wantAdd(600)},
+  intro:[['Bạn','Mình đang giữ ổ cứng chứa bằng chứng về tay trong của Bóng Đêm trong ngành cảnh sát…'],['Bạn','Chúng ra lệnh truy nã 5 sao để bịt miệng mình. Phải cắt đuôi rồi về giao cho trung tá Hùng!']],
+  obj:[{t:'take',txt:'Cất cánh – chạy!'},{t:'escape',txt:'Cắt đuôi drone + trực thăng (về 0 sao)'},{t:'home',txt:'Giao ổ cứng ở bãi đáp H'}],
+  outro:[['Trung tá Hùng','Tay trong đã bị bắt. Cậu đã cứu cả ngành cảnh sát khỏi bị bôi nhọ.']]},
+ {n:'💣 Đánh sập căn cứ cuối cùng',map:'range',dr:'bomber',lim:420,rw:5e9,
+  intro:[['Trung tá Hùng','Căn cứ cuối cùng của Bóng Đêm. Phá 8 mục tiêu, hạ 12 lính canh trong 7 phút!']],
+  obj:[{t:'take',txt:'Cất cánh'},{t:'targets',n:8,txt:'Phá mục tiêu'},{t:'kills',n:12,txt:'Hạ gục lính canh'}],
+  outro:[['Trung tá Hùng','Bóng Đêm chính thức bị xoá sổ!']]}];
 const STORY={on:false,k:'main',i:0,step:0,hov:0,t:0,max:store.get('fc_storymax',0),done:store.get('fc_sidedone',{}),beacon:null};
-const curM=()=>STORY.k==='side'?SIDE[STORY.i]:CH[STORY.i];
+const curM=()=>STORY.k==='side'?SIDE[STORY.i]:STORY.k==='hot'?HOT[STORY.i]:CH[STORY.i];const hotOpen=()=>STORY.max>=CH.length;
 function stReward(n,why){if(!n)return'';CAR.money+=n;CAR.earned=(CAR.earned||0)+n;saveCar();try{renderCar()}catch(e){}return' +'+vnd(n)+(REALM()?'':' (vào ví chế độ Đời thật)')}
 function stDialog(lines,done){let d=$('stDlg');if(!d){d=document.createElement('div');d.id='stDlg';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(640px,92vw);z-index:60;background:rgba(8,14,22,.93);border:2px solid #ffcf3f;border-radius:16px;padding:14px 18px;color:#fff;font:500 16px/1.45 system-ui;box-shadow:0 8px 30px #0008';document.body.appendChild(d)}
   let k=0;const wasP=playing;playing=false;const show=()=>{const [who,t]=lines[k];d.innerHTML='<div style="color:#ffcf3f;font-weight:800;margin-bottom:4px">'+who+'</div><div>'+t+'</div><div style="text-align:right;margin-top:10px"><button id="stNext" style="background:#ffcf3f;color:#111;border:0;border-radius:10px;padding:8px 18px;font:800 15px system-ui">'+(k<lines.length-1?'Tiếp ▶':'OK')+'</button></div>';d.style.display='block';
@@ -2100,18 +2123,20 @@ function stBeacon(o){if(!STORY.beacon){const g=new T.Group(),c=new T.Mesh(new T.
     const r=new T.Mesh(new T.RingGeometry(.9,1,48),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;g.add(r);scene.add(g);STORY.beacon=g}
   const b=STORY.beacon;if(!o||o.x==null){b.visible=false;return}b.visible=true;const gy=groundH(o.x,o.z);b.position.set(o.x,gy+.3,o.z);const R=Math.min(o.r,MAP==='sky'?400:o.r);b.scale.set(R,MAP==='sky'?3000:160,R)}
 function storyOpen(tab){tab=tab||STORY.tab||'main';STORY.tab=tab;const L=$('stList');
-  let h='<div style="font:800 20px system-ui;margin-bottom:8px">📖 Nhiệm vụ</div><div style="display:flex;gap:6px;margin-bottom:8px"><button class="sec" data-tab="main" style="flex:1;'+(tab==='main'?'border-color:#ffcf3f;color:#ffcf3f':'')+'">Cốt truyện ('+Math.min(STORY.max,CH.length)+'/'+CH.length+')</button><button class="sec" data-tab="side" style="flex:1;'+(tab==='side'?'border-color:#ffcf3f;color:#ffcf3f':'')+'">Nhiệm vụ phụ</button></div>';
+  let h='<div style="font:800 20px system-ui;margin-bottom:8px">📖 Nhiệm vụ</div><div style="display:flex;gap:6px;margin-bottom:8px"><button class="sec" data-tab="main" style="flex:1;'+(tab==='main'?'border-color:#ffcf3f;color:#ffcf3f':'')+'">Cốt truyện ('+Math.min(STORY.max,CH.length)+'/'+CH.length+')</button><button class="sec" data-tab="side" style="flex:1;'+(tab==='side'?'border-color:#ffcf3f;color:#ffcf3f':'')+'">Nhiệm vụ phụ</button><button class="sec" data-tab="hot" style="flex:1;'+(tab==='hot'?'border-color:#ff4d4d;color:#ff6b6b':'')+'">'+(hotOpen()?'🔥':'🔒')+' Chấn động</button></div>';
   if(tab==='main')CH.forEach((c,i)=>{const ok=i<=STORY.max,dn=i<STORY.max;h+='<button class="sec" '+(ok?'':'disabled')+' data-st="'+i+'" style="display:block;width:100%;margin:6px 0;text-align:left;opacity:'+(ok?1:.45)+'">'+(ok?(dn?'✅ ':'▶ '):'🔒 ')+c.n+'<br><small>'+MAPS[c.map].n+' · '+DRONES[c.dr].name+(c.lim?' · ⏱ '+c.lim+'s':'')+' · Thưởng '+vnd(dn?c.rw*.3:c.rw)+(dn?' (chơi lại)':'')+'</small></button>'});
+  else if(tab==='hot'){if(!hotOpen())h+='<div style="padding:14px;opacity:.85">🔒 Hoàn thành đủ 12 chương cốt truyện để mở các nhiệm vụ chấn động (thưởng 2–8 tỷ, đủ tiền mua Boeing 737 trong chế độ Đời thật).</div>';
+    else HOT.forEach((c,i)=>{const n=(STORY.done['h'+i]||0);h+='<button class="sec" data-hot="'+i+'" style="display:block;width:100%;margin:6px 0;text-align:left;border-color:#ff4d4d">'+c.n+'<br><small>'+MAPS[c.map].n+' · '+(c.gun?'Súng đánh chặn':DRONES[c.dr].name)+(c.lim?' · ⏱ '+c.lim+'s':'')+' · Thưởng '+vnd(c.rw)+(n?' · Đã làm '+n+' lần':'')+'</small></button>'})}
   else SIDE.forEach((c,i)=>{const n=STORY.done[i]||0;h+='<button class="sec" data-sd="'+i+'" style="display:block;width:100%;margin:6px 0;text-align:left">'+c.n+'<br><small>'+MAPS[c.map].n+' · '+(c.dr?DRONES[c.dr].name:'Máy đang chọn')+(c.lim?' · ⏱ '+c.lim+'s':'')+' · Thưởng '+vnd(c.rw)+(n?' · Đã làm '+n+' lần':'')+'</small></button>'});
   h+='<button class="sec" id="stClose" style="margin-top:8px">Đóng</button>';L.innerHTML=h;L.style.display='block';
-  L.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>storyOpen(b.dataset.tab));L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>storyStart(+b.dataset.st,'main'));L.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>storyStart(+b.dataset.sd,'side'));$('stClose').onclick=()=>L.style.display='none'}
-function storyStart(i,k){k=k||'main';const c=k==='side'?SIDE[i]:CH[i];const dr=c.dr||droneKey;
-  if(k==='side'&&REALM()&&c.dr&&!(CAR.owned[c.dr]||(CAR.rent&&CAR.rent[c.dr]))){toast('Nhiệm vụ này cần '+DRONES[c.dr].name+' – bạn chưa mua/thuê máy này',true);return}
+  L.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>storyOpen(b.dataset.tab));L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>storyStart(+b.dataset.st,'main'));L.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>storyStart(+b.dataset.sd,'side'));L.querySelectorAll('[data-hot]').forEach(b=>b.onclick=()=>storyStart(+b.dataset.hot,'hot'));$('stClose').onclick=()=>L.style.display='none'}
+function storyStart(i,k){k=k||'main';const c=k==='side'?SIDE[i]:k==='hot'?HOT[i]:CH[i];const dr=c.dr||droneKey;
+  if(k!=='main'&&!c.gun&&REALM()&&c.dr&&!(CAR.owned[c.dr]||(CAR.rent&&CAR.rent[c.dr]))){toast('Nhiệm vụ này cần '+DRONES[c.dr].name+' – bạn chưa mua/thuê máy này',true);return}
   $('stList')&&($('stList').style.display='none');store.set('fc_storyrun',{k,i,dr});if(c.map!==MAP){store.set('fc_map',c.map);toast('Đang tải bản đồ '+MAPS[c.map].n+'…');setTimeout(()=>location.reload(),300);return}storyBegin(i,k,dr)}
 function storyBegin(i,k,dr){store.set('fc_storyrun',null);k=k||'main';STORY.k=k;const c=curM.call(null,STORY.i=i);STORY.on=true;STORY.step=0;STORY.hov=0;STORY.had=0;STORY.t=0;STORY.dr=dr||c.dr||droneKey;
-  stDialog([['🎬',c.n+(c.lim?' – giới hạn '+c.lim+' giây':'')]].concat(c.intro),()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();droneKey=STORY.dr;loadDrone(STORY.dr);started=true;$('hud').classList.remove('hide');resume();})}
-function storyReset(){if(!STORY.on)return;if(droneKey!==STORY.dr){STORY.on=false;stBeacon(null);return}STORY.step=0;STORY.hov=0;STORY.had=0;STORY.t=0;const c=curM();if(c.setup)setTimeout(c.setup,50)}
-function storyTick(dt){let el=$('stObj');if(!STORY.on||!S){if(el)el.style.display='none';if(STORY.beacon)STORY.beacon.visible=false;return}
+  stDialog([['🎬',c.n+(c.lim?' – giới hạn '+c.lim+' giây':'')]].concat(c.intro),()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();if(c.gun){arTest();return}droneKey=STORY.dr;loadDrone(STORY.dr);started=true;$('hud').classList.remove('hide');resume();})}
+function storyReset(){if(S)S.engOut=0;if(!STORY.on||curM().gun)return;if(droneKey!==STORY.dr){STORY.on=false;stBeacon(null);return}STORY.step=0;STORY.hov=0;STORY.had=0;STORY.t=0;const c=curM();if(c.setup)setTimeout(c.setup,50)}
+function storyTick(dt){let el=$('stObj');if(STORY.on&&curM().gun)return;if(!STORY.on||!S){if(el)el.style.display='none';if(STORY.beacon)STORY.beacon.visible=false;return}
   if(!el){el=document.createElement('div');el.id='stObj';el.style.cssText='position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:26;background:rgba(10,16,24,.82);border:1px solid #ffcf3f;color:#fff;border-radius:12px;padding:6px 14px;font:700 14px system-ui;pointer-events:none;max-width:80vw;text-align:center';document.body.appendChild(el)}
   const c=curM(),o=c.obj[STORY.step];if(!o)return;el.style.display=playing?'block':'none';if(playing&&S.phase!=='landed'||STORY.step>0)STORY.t+=dt;
   if(c.lim&&STORY.t>c.lim&&!S.crashed){STORY.on=false;stBeacon(null);el.style.display='none';stDialog([['⏱ Hết giờ!','Không kịp rồi. Thử lại nhé!']],()=>storyStart(STORY.i,STORY.k));return}
@@ -2126,9 +2151,9 @@ function storyTick(dt){let el=$('stObj');if(!STORY.on||!S){if(el)el.style.displa
   else if(o.t==='landat'){done=S.phase==='landed'&&dh<o.r&&S.vel.length()<3&&!S.crashed;extra=' · '+(dh/1000).toFixed(1)+' km'}
   el.innerHTML='🎯 '+o.txt+extra+(c.lim?' · ⏱ '+Math.max(0,c.lim-STORY.t).toFixed(0)+'s':'');stBeacon(o.x!=null?o:(o.t==='home'?{x:HOME.x,z:HOME.z,r:6}:null));
   if(done){STORY.step++;STORY.hov=0;if(STORY.step>=c.obj.length){STORY.on=false;stBeacon(null);el.style.display='none';let rw;
-      if(STORY.k==='main'){const first=STORY.i>=STORY.max;rw=first?c.rw:Math.round(c.rw*.3);STORY.max=Math.max(STORY.max,STORY.i+1);store.set('fc_storymax',STORY.max)}else{rw=c.rw;STORY.done[STORY.i]=(STORY.done[STORY.i]||0)+1;store.set('fc_sidedone',STORY.done)}
+      if(STORY.k==='main'){const first=STORY.i>=STORY.max;rw=first?c.rw:Math.round(c.rw*.3);STORY.max=Math.max(STORY.max,STORY.i+1);store.set('fc_storymax',STORY.max)}else{rw=c.rw;const key=(STORY.k==='hot'?'h':'')+STORY.i;STORY.done[key]=(STORY.done[key]||0)+1;store.set('fc_sidedone',STORY.done)}
       const msg='Hoàn thành '+c.n+'!'+stReward(rw)+(c.lim?' · Thời gian '+STORY.t.toFixed(0)+'s':''),nx=STORY.i+1,k=STORY.k,i0=STORY.i;
-      stDialog(c.outro,()=>{if(k==='main'&&nx<CH.length)stDialog([['💰 Thưởng',msg],['📖','Chương tiếp: '+CH[nx].n]],()=>storyStart(nx,'main'));else stDialog([['💰 Thưởng',msg+(k==='side'?' Có thể làm lại để kiếm thêm.':'')]],()=>{openMenu();setTimeout(()=>storyOpen(k),300)})})}else toast('✅ Xong! Tiếp theo: '+c.obj[STORY.step].txt)}}
+      stDialog(c.outro,()=>{if(k==='main'&&nx<CH.length)stDialog([['💰 Thưởng',msg],['📖','Chương tiếp: '+CH[nx].n]],()=>storyStart(nx,'main'));else if(k==='main'&&nx>=CH.length)stDialog([['💰 Thưởng',msg],['🔥 MỞ KHOÁ','Nhiệm vụ CHẤN ĐỘNG đã mở! Thưởng tới 8 tỷ – đủ mua Boeing 737.']],()=>{openMenu();setTimeout(()=>storyOpen('hot'),300)});else stDialog([['💰 Thưởng',msg+(k!=='main'?' Có thể làm lại để kiếm thêm.':'')]],()=>{openMenu();setTimeout(()=>storyOpen(k),300)})})}else toast('✅ Xong! Tiếp theo: '+c.obj[STORY.step].txt)}}
 // ===== GTA-style wanted level: police drones + helicopter chase you =====
 const WSTAR=[10,60,160,320,520],PZ={ch:[],heli:null,lost:0,jam:0};
 function wantAdd(n){if(!S||ARENA.on)return;const old=S.wanted||0;S.wpts=(S.wpts||0)+n;let st=0;WSTAR.forEach(t=>{if(S.wpts>=t)st++});S.wanted=Math.max(old,st);PZ.lost=0;
@@ -2293,7 +2318,7 @@ function arStart(seed){$('arena').classList.add('hide');$('menu').classList.add(
   else{arSkyStart();toast('Bạn là đội BẦU TRỜI: bay qua vòng vàng để ghi điểm, né FPV đánh chặn bắn lên từ mặt đất!')}}
 function arSkyStart(){LAUNCH.visible=false;pilot.visible=true;if(!started||!spec||spec.type!=='cam'&&spec.type!=='fpv')loadDrone(droneKey);else loadDrone(droneKey);started=true;$('hud').classList.remove('hide');resume();
   const p=skySpawn();S.pos.copy(p);S.vel.set(0,0,0);S.phase='fly';S.motors=true;S.homeSet=true;S.gimCal=0;S.battery=100;camMode=1}
-function arLeave(){if(ARENA.mode==='test'){ARENA.ents={};ARENA.mode='bot';return}if(ARENA.net){try{ARENA.net.destroy()}catch(e){}}ARENA.net=null;ARENA.conns=[];ARENA.host=false;ARENA.started=false;Object.keys(ARENA.ents).forEach(arDropEnt)}
+function arLeave(){if(ARENA.mode==='test'){if(STORY.on&&curM().gun){STORY.on=false;const e=$('stObj');if(e)e.style.display='none'}ARENA.ents={};ARENA.mode='bot';return}if(ARENA.net){try{ARENA.net.destroy()}catch(e){}}ARENA.net=null;ARENA.conns=[];ARENA.host=false;ARENA.started=false;Object.keys(ARENA.ents).forEach(arDropEnt)}
 function arEnd(quit){if(ARENA.snd&&AC)ARENA.snd.g.gain.setTargetAtTime(0,AC.currentTime,.05);if(ARENA.mode==='test'){quit=true}ARENA.on=false;if(ARENA.fov0){camera.fov=ARENA.fov0;camera.updateProjectionMatrix();ARENA.fov0=0}camera.rotation.order='XYZ';ARENA.started=false;$('arenaUI').classList.add('hide');LAUNCH.visible=false;pilot.visible=true;arSetRings([]);ARENA.ints.forEach(i=>arG.remove(i.m));ARENA.ints=[];$('aiBoxes').innerHTML='';
   if(quit){arLeave();openMenu();return}
   const g=ARENA.score.g,s=ARENA.score.s,win=g>s?'ground':s>g?'sky':'';$('arResT').textContent=!win?'Hoà!':(win===ARENA.team?'🏆 Đội bạn thắng!':'Đội bạn thua');
@@ -2359,7 +2384,13 @@ function arGroundTick(dt){const g=ARENA.gp,kx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+jo
   if(best){if(ARENA.lock!==best.id){ARENA.lock=best.id;ARENA.lockP=0}const d=best.pos.distanceTo(cp);ARENA.lockP=Math.min(1,ARENA.lockP+dt/(.9+d/260))}else{ARENA.lockP=Math.max(0,ARENA.lockP-dt*1.5);if(ARENA.lockP<=0)ARENA.lock=null}
   $('arCross').className=ARENA.lockP>=1?'lk':'';}
 // main arena tick
-function arenaTick(dt){if(!ARENA.on)return;if(ARENA.mode!=='test')ARENA.t-=dt;if(ARENA.t<=0){ARENA.t=0;arEnd(false);return}
+function gunMissionTick(dt){const c=curM();STORY.t+=dt;let el=$('stObj');if(!el){storyTick(0);el=$('stObj')}if(!el){el=document.createElement('div');el.id='stObj';document.body.appendChild(el)}
+  el.style.cssText='position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:26;background:rgba(10,16,24,.82);border:1px solid #ff4d4d;color:#fff;border-radius:12px;padding:6px 14px;font:700 14px system-ui;pointer-events:none';
+  const k=ARENA.score.g;el.innerHTML='🎯 Bắn hạ drone '+k+'/'+c.shots+' · ⏱ '+Math.max(0,c.lim-STORY.t).toFixed(0)+'s';
+  if(k>=c.shots||STORY.t>c.lim){const win=k>=c.shots;STORY.on=false;el.style.display='none';arEnd(true);
+    if(win){const key='h'+STORY.i;STORY.done[key]=(STORY.done[key]||0)+1;store.set('fc_sidedone',STORY.done);const m='Hoàn thành '+c.n+'!'+stReward(c.rw)+' Có thể làm lại để kiếm thêm.';stDialog(c.outro.concat([['💰 Thưởng',m]]),()=>{openMenu();setTimeout(()=>storyOpen('hot'),300)})}
+    else stDialog([['⏱ Hết giờ!','Mới bắn hạ '+k+'/'+c.shots+'. Thử lại nhé!']],()=>{openMenu();setTimeout(()=>storyOpen('hot'),300)})}}
+function arenaTick(dt){if(!ARENA.on)return;if(STORY.on&&STORY.k==='hot'&&curM().gun&&ARENA.mode==='test')gunMissionTick(dt);if(ARENA.mode!=='test')ARENA.t-=dt;if(ARENA.t<=0){ARENA.t=0;arEnd(false);return}
   if(ARENA.team==='ground')arGroundTick(dt);
   arBotTick(dt);arIntTick(dt);
   // remote smoothing & meshes
@@ -2534,6 +2565,7 @@ function stepPlane(inp,dt){const L=spec.pl,ex=x=>x*(.35+.65*x*x);
   if(S.ap&&(S.phase!=='fly'||S.mode==='M'))S.ap=null;
   if(S.ap){const A=S.ap,V0=S.vel.length();if(Math.abs(inp.r)>.1)A.hdg-=inp.r*.5*dt;if(Math.abs(inp.y)>.1)A.hdg-=inp.y*.3*dt;if(Math.abs(inp.p)>.08){A.alt-=inp.p*(L.big?12:6)*dt}
     A.thr=clamp((A.thr==null?.6:A.thr)+((A.spd-V0)*.15)*dt,.05,1);tIn=clamp(A.thr+(A.spd-V0)*.15,0,1);inp=Object.assign({},inp,{p:0,r:0,y:0})}
+  if(S.engOut)tIn=0;
   S.thrPct=tIn;
   let fw=new V3(0,0,-1).applyQuaternion(S.q);
   // hand launch from the ground
@@ -2559,7 +2591,7 @@ function stepPlane(inp,dt){const L=spec.pl,ex=x=>x*(.35+.65*x*x);
   fw=new V3(0,0,-1).applyQuaternion(S.q);const up2=new V3(0,1,0).applyQuaternion(S.q),rn=V>.1?rel.clone().divideScalar(V):fw.clone();
   const kl=G/(L.vc*L.vc*.45),CL=stall?.3*Math.sign(aoa||1):.42+4.8*aoa,lift=up2.clone().addScaledVector(rn,-up2.dot(rn)).normalize().multiplyScalar(kl*V*V*CL);
   const kd=L.ta/(L.vm*L.vm*1.1)*(L.glide?.6:1),drag=rn.clone().multiplyScalar(-kd*V*V*(1+.6*CL*CL));
-  let tEff=tIn;if(S.mode!=='M'){const need=clamp((L.vs*(S.vyT<0&&tIn<.15?1.15:1.35)-V)/(L.vs*.4),0,1);if(need>tEff){tEff=need;if(need>.3)toastOnce('antistall','Trợ lái: tự tăng ga chống thất tốc',false,8000)}}
+  let tEff=tIn;if(S.mode!=='M'&&!S.engOut){const need=clamp((L.vs*(S.vyT<0&&tIn<.15?1.15:1.35)-V)/(L.vs*.4),0,1);if(need>tEff){tEff=need;if(need>.3)toastOnce('antistall','Trợ lái: tự tăng ga chống thất tốc',false,8000)}}
   const acc=new V3(0,-G,0).add(lift).add(drag).addScaledVector(fw,L.ta*Math.pow(tEff,1.2)).addScaledVector(rt,-rel.dot(rt)*1.2);
   S.vel.addScaledVector(acc,dt);S.prop=tIn*G*1.8;if(stall&&V>3)toastOnce('stall','⚠ THẤT TỐC – hạ mũi xuống, tăng ga!',true,4000)}
 function stepFPV(inp,dt){if(spec.pl)return stepPlane(inp,dt);
@@ -3050,7 +3082,7 @@ function resetOpen(){const L=$('stList');const opts=[['story','📖 Chơi lại 
   L.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const o=opts.find(x=>x[0]===b.dataset.rs);
     if(!b.dataset.ok){L.querySelectorAll('[data-rs]').forEach(x=>{delete x.dataset.ok;x.style.borderColor=''});b.dataset.ok=1;b.style.borderColor='#ff4d4d';b.querySelector('small').innerHTML='<b style="color:#ff6b6b">Bấm lần nữa để XÁC NHẬN xoá</b>';return}
     o[3].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});L.innerHTML='<div style="font:700 17px system-ui;text-align:center;padding:20px">✅ Đã reset! Đang tải lại…</div>';setTimeout(()=>location.reload(),700)})}
-$('bResetAll').onclick=resetOpen;setTimeout(()=>{const r=store.get('fc_storyrun',null);if(r&&typeof r==='object'){const c=r.k==='side'?SIDE[r.i]:CH[r.i];if(c&&c.map===MAP)storyBegin(r.i,r.k,r.dr)}},1500);
+$('bResetAll').onclick=resetOpen;setTimeout(()=>{const r=store.get('fc_storyrun',null);if(r&&typeof r==='object'){const c=r.k==='side'?SIDE[r.i]:r.k==='hot'?HOT[r.i]:CH[r.i];if(c&&c.map===MAP)storyBegin(r.i,r.k,r.dr)}},1500);
 buildHubs();buildRange();ambBuild();chunkInstances();applyTime();applyQuality();lifeGroup.visible=SET.life;if(CAR.bv!==3){const g2=CAR.bv!==2;CAR.bv=3;CAR.board=null;if(CAR.mode==='real'&&g2){CAR.money+=7e6;setTimeout(()=>toast('Chế độ Đời thật đã dễ hơn – tặng bạn thêm 7 triệu vốn!'),1500)}saveCar()}interest();if(!CAR.mode)$('modeSel').classList.remove('hide');if(REALM()){mission='free';if(!CAR.owned[droneKey])droneKey='minise'}renderCar();jobMark();renderMaps();renderCats();renderCards();renderMissions();renderStats();applyTouch();$('load').remove();requestAnimationFrame(loop);
 }
 </script>

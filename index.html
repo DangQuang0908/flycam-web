@@ -184,7 +184,7 @@ body.touch #jobP{top:calc(48px + env(safe-area-inset-top));font-size:11px;paddin
       <span class="it" id="gpsI"><small>GPS</small><b id="gpsV">20</b></span>
       <span class="it" id="sig"><small>RC</small><span class="bars" id="sigB"><i></i><i></i><i></i><i></i></span><span id="sigV" hidden></span></span>
       <span class="it" id="vid"><small>HD</small><span class="bars" id="vidB"><i></i><i></i><i></i><i></i></span></span>
-      <span class="it" id="wind"><small>GIÓ</small><b id="windV">0</b><small>m/s</small></span>
+      <span class="it" id="wind"><small>GIÓ</small><b id="windV">0</b><small>km/h</small></span>
       <span class="it" id="bat"><span class="batt"><i id="batF" style="width:100%"></i></span><b id="batV">100%</b><span id="ftP"><b id="ftime">0:00</b></span></span>
       <span class="it hide" id="fpsP"><b id="fpsV">0</b><small>FPS</small></span>
       <button class="ib" id="bKeys" aria-label="Phím tắt">?</button>
@@ -223,7 +223,7 @@ body.touch #jobP{top:calc(48px + env(safe-area-inset-top));font-size:11px;paddin
       <div><small>H</small><span class="num" id="tH">0.0</span><u>m</u></div>
       <div><small>D</small><span class="num" id="tD">0</span><u>m</u></div>
       <div><svg id="homeA" viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21z" fill="#fff"/></svg></div>
-      <div><small>H.S</small><span class="num" id="tHS">0.0</span><u>m/s</u></div>
+      <div><small>H.S</small><span class="num" id="tHS">0</span><u>km/h</u></div>
       <div><small>V.S</small><span class="num" id="tVS">0.0</span><u>m/s</u></div>
     </div>
   </div>
@@ -369,7 +369,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px}
     <h1>Đồ hoạ, thời tiết &amp; cài đặt</h1>
     <div class="grid">
       <div class="box"><h3>Chất lượng đồ hoạ</h3><div class="chips" id="quals"></div><p class="note" style="margin:8px 0 0">2K vẽ ở độ phân giải khoảng 2560 điểm ngang và đổ bóng nét nhất, cần máy khoẻ.</p></div>
-      <div class="box"><h3>Gió: <span id="wsV">3</span> m/s</h3><input type="range" id="ws" min="0" max="15" step="1" aria-label="Tốc độ gió">
+      <div class="box"><h3>Gió: <span id="wsV">3</span></h3><input type="range" id="ws" min="0" max="15" step="1" aria-label="Tốc độ gió">
         <p class="note" style="margin:4px 0 0">Máy nhẹ hoặc không có GPS bị trôi theo gió. Ống gió cạnh bãi H chỉ hướng gió.</p></div>
       <div class="box"><h3>Thời gian trong ngày</h3><div class="chips" id="times"></div></div>
       <div class="box"><h3>Thời tiết</h3><div class="chips" id="weathers"></div></div>
@@ -549,6 +549,8 @@ const DRONES={
   racer:{name:'FPV Racer',cat:'fpv',sub:'Đua, camera analog',type:'fpv',build:'fpv',size:.26,color:0x111111,prop:0x39ff14,flight:4,fp:{thr:4.2,rate:780,drag:.022,tilt:38},vmax:'~48 m/s',lvl:'Rất khó',range:1500,tol:12,cam:'analog'},
   whoop:{name:'Tiny Whoop 65 mm',cat:'fpv',sub:'Siêu nhỏ, bay quanh nhà',type:'fpv',build:'fpv',ducts:true,size:.1,color:0x1a6bff,prop:0xffffff,flight:4,fp:{thr:2.4,rate:700,drag:.09,tilt:15},vmax:'~12 m/s',lvl:'Vừa',range:200,tol:4,cam:'analog'}
 };
+DRONES.pere2={name:'Peregreen 2 (kỷ lục 480 km/h)',cat:'fpv',sub:'Drone tốc độ in 3D – kỷ lục Guinness 2024',type:'fpv',build:'fpv',size:.36,color:0x22c55e,prop:0x111111,flight:2,fp:{thr:9,rate:420,drag:.005,tilt:40},vmax:'~133 m/s',lvl:'Cực khó',range:2500,tol:14,cam:'digital'};
+DRONES.pere4={name:'Peregreen V4 (kỷ lục 657 km/h)',cat:'fpv',sub:'Drone nhanh nhất thế giới – Guinness 12/2025',type:'fpv',build:'fpv',size:.38,color:0x16a34a,prop:0x111111,flight:1.5,fp:{thr:12,rate:400,drag:.0035,tilt:40},vmax:'~183 m/s',lvl:'Cực khó',range:3000,tol:16,cam:'digital'};
 DRONES.trainer={name:'Máy bay tập bay cánh cao',cat:'plane',sub:'Bay chậm, tự cân bằng – hợp người mới',type:'fpv',build:'plane',size:.7,color:0xf2f2f2,prop:0x222222,flight:15,fp:{thr:1,rate:200,drag:.03,tilt:5},vmax:'~22 m/s',lvl:'Dễ',range:5000,tol:8,cam:'analog',pl:{st:'trainer',vs:7,vc:13,vm:22,ta:7,roll:170,pitch:110,yaw:60,land:12}};
 DRONES.flywing={name:'Cánh bay FPV tầm xa',cat:'plane',sub:'Flying wing, bay xa, bay lâu',type:'fpv',build:'plane',size:.62,color:0x2b2f36,prop:0x111111,flight:35,fp:{thr:1,rate:300,drag:.02,tilt:8},vmax:'~32 m/s',lvl:'Vừa',range:20000,tol:11,cam:'digital',pl:{st:'wing',vs:9,vc:17,vm:32,ta:9,roll:300,pitch:170,yaw:0,land:14}};
 DRONES.plane3d={name:'Máy bay 3D nhào lộn',cat:'plane',sub:'Lực đẩy mạnh, treo đứng được, nhào lộn',type:'fpv',build:'plane',size:.5,color:0xff3b30,prop:0x111111,flight:7,fp:{thr:1,rate:420,drag:.04,tilt:0},vmax:'~28 m/s',lvl:'Khó',range:3000,tol:9,cam:'analog',pl:{st:'3d',vs:5,vc:12,vm:28,ta:17,roll:420,pitch:300,yaw:220,land:11}};
@@ -680,7 +682,7 @@ for(const k in DRONES){const d=DRONES[k];d.key=k;d.type=d.type||'cam';if(d.gps==
   d.cam=Object.assign({},CAMDEF,CAMS[d.cam]);if(d.type==='fpv')d.modes={A:{},M:{}}}
 // real-world range (where signal is lost) in a normal environment with Wi-Fi/phone interference – much shorter than the spec sheet
 const REAL={minise:1800,mini2:4500,mini3:5000,mini4:8000,mini5:9000,neo:3500,flip:5000,spark:900,air2s:5500,air3s:9000,mavic3:7000,mavic4:12000,phantom4:3500,inspire3:7000,matrice:8000,agras:1500,e88:60,e58:50,tello:80,hs720e:600,f11s:800,atom:2500,autel:4500,djifpv:5000,avata2:5000,fpv5:1000,racer:800,whoop:150};
-REAL.kamikaze=5000;REAL.miniplane=300;REAL.b737=1e6;REAL.trainer=1800;REAL.flywing=9000;REAL.plane3d=1500;REAL.glider=1800;REAL.bomber=7000;
+REAL.kamikaze=5000;REAL.pere2=2500;REAL.pere4=3000;REAL.miniplane=300;REAL.b737=1e6;REAL.trainer=1800;REAL.flywing=9000;REAL.plane3d=1500;REAL.glider=1800;REAL.bomber=7000;
 const RANGES={minise:4000,mini2:10000,mini3:10000,mini4:20000,mini5:20000,neo:10000,flip:13000,spark:2000,air2s:12000,air3s:20000,mavic3:15000,mavic4:30000,phantom4:7000,inspire3:15000,matrice:20000,agras:2000,e88:80,e58:60,tello:100,hs720e:1000,f11s:1500,atom:6000,autel:9000,djifpv:10000,avata2:13000,fpv5:2000,racer:1500,whoop:300};
 for(const k in RANGES)DRONES[k].range=RANGES[k];
 const GNSS={mavic4:30,mini5:28,air3s:28,mini4:26,inspire3:30,matrice:32,flip:24,neo:20,mavic3:26,mini3:22,mini2:20,air2s:22,minise:16,spark:14,phantom4:20,agras:30,autel:22,atom:16,hs720e:12,f11s:12};
@@ -689,8 +691,9 @@ for(const k in COLS)DRONES[k].color=COLS[k];
 const CATS={all:'Tất cả',dji:'DJI',pro:'Chuyên nghiệp',fpv:'FPV',toy:'Đồ chơi',other:'Hãng khác',diy:'Tự ráp',plane:'Máy bay cánh bằng',war:'Quân sự (game)'};
 const MODELBL={C:'Cine – mượt, chậm',N:'Normal – tiêu chuẩn',P:'Position – tiêu chuẩn',S:'Sport – nhanh, tắt tránh vật cản',1:'Tốc độ 1 – chậm',2:'Tốc độ 2',3:'Tốc độ 3 – nhanh nhất'};
 const gimTxt=c=>c.g===3?(c.stab<.9?'3 trục (yếu)':'3 trục'):c.g===2?'2 trục':c.g===1?'1 trục':(c.eis?'Không, có EIS':'Không có');
-function specRows(d){const c=d.cam;return d.type==='fpv'?[['Camera',c.q],['Tốc độ tối đa',d.vmax],['Thời gian bay','~'+d.flight+' phút'],['Độ khó',d.lvl]]
-  :[['Camera',c.q],['Gimbal',gimTxt(c)],['Tốc độ tối đa',d.modes.S?d.modes.S.h:d.modes[3].h,' m/s'].slice(0,2).map((x,i)=>i?x+' m/s':x),['Thời gian bay','~'+d.flight+' phút'],['Định vị',d.gps?'GPS':d.vps?'Cảm biến quang, không GPS':'Không GPS (trôi)']]}
+const kmh=v=>Math.round(v*3.6),addKmh=t=>typeof t==='string'&&!/km\/h/.test(t)?t.replace(/(\d+(?:\.\d+)?)\s*m\/s/,(m,n)=>m+' ('+kmh(+n)+' km/h)'):t;
+function specRows(d){const c=d.cam;return d.type==='fpv'?[['Camera',c.q],['Tốc độ tối đa',addKmh(d.vmax)],['Thời gian bay','~'+d.flight+' phút'],['Độ khó',d.lvl]]
+  :[['Camera',c.q],['Gimbal',gimTxt(c)],['Tốc độ tối đa',d.modes.S?d.modes.S.h:d.modes[3].h,' m/s'].slice(0,2).map((x,i)=>i?x+' m/s ('+kmh(+x)+' km/h)':x),['Thời gian bay','~'+d.flight+' phút'],['Định vị',d.gps?'GPS':d.vps?'Cảm biến quang, không GPS':'Không GPS (trôi)']]}
 let droneKey=store.get('fc_drone','mini5');if(!DRONES[droneKey])droneKey='mini5';
 
 /* ================= Settings ================= */
@@ -1619,7 +1622,7 @@ function lawPending(){const n=Date.now();
 setInterval(()=>{try{lawPending();if($('dj').classList.contains('on')&&djTab==='law')renderDJ()}catch(e){}},1000);
 function lawReasons(){if(!SET.law||EXEMPT[spec.key])return[];const r=[],P=permitOK(),alt=S.pos.y-HOME.y,d=Math.hypot(S.pos.x-HOME.x,S.pos.z-HOME.z);
   if(!LAW.reg[spec.key])r.push('chưa đăng ký phương tiện bay');if(!P)r.push('bay khi chưa được cấp phép');else{if(d>P.r)r.push('bay ra ngoài khu vực được phép');if(alt>P.a)r.push('bay cao hơn độ cao được phép')}return r}
-function lawTick(dt){if(ARENA.on){$('lawI').classList.add('hide');return}const air=(S.motors||S.phase!=='landed')&&!S.crashed&&S.phase!=='landed',R=air?lawReasons():[];
+function lawTick(dt){if(ARENA.on){$('lawI').classList.add('hide');return}const air=(S.motors||S.phase!=='landed')&&!S.crashed&&S.phase!=='landed',R=air&&!(MAP==='sky'&&spec.pl)?lawReasons():[];
   $('lawI').classList.toggle('hide',!R.length);
   if(R.length&&!S.police){let ppl=0;for(const q of PEOPLE){if(Math.hypot(q.g.position.x-S.pos.x,q.g.position.z-S.pos.z)<80)ppl++}
     const alt=S.pos.y-groundH(S.pos.x,S.pos.z);if(Math.random()<dt*(MAP==='town'?.00035:MAP==='film'?.00025:.00012)*(spec.quiet?.6:1))S.heat=2;
@@ -1638,7 +1641,7 @@ function ticket(){const P=S.police;P.done=true;LAW.viol++;const k=spec.key;let f
     '. Tổng đã bị phạt: '+LAW.fines+' triệu. Ngoài đời: quay chụp bằng flycam khi chưa được phép bị phạt 8–9 triệu, nặng có thể tới 40 triệu và bị tịch thu máy.';
   $('bTurtle').classList.add('hide');$('crash').classList.remove('hide')}
 // ===== career ("Đời thật") mode: money, bank, shop, filming jobs =====
-const PRICE={miniplane:9e5,b737:3e10,trainer:3.5e6,flywing:8e6,plane3d:5e6,glider:4.5e6,kamikaze:9e6,bomber:70e6,minise:6e6,mini2:9e6,mini3:12e6,mini4:20e6,mini5:25e6,neo:5e6,flip:9e6,spark:5e6,air2s:22e6,air3s:30e6,mavic3:55e6,mavic4:60e6,phantom4:35e6,inspire3:400e6,matrice:250e6,agras:500e6,e88:5e5,e58:6e5,tello:2.5e6,hs720e:6e6,f11s:4e6,atom:7e6,autel:30e6,djifpv:25e6,avata2:22e6,fpv5:8e6,racer:6e6,whoop:3e6};
+const PRICE={pere2:8e7,pere4:1.5e8,miniplane:9e5,b737:3e10,trainer:3.5e6,flywing:8e6,plane3d:5e6,glider:4.5e6,kamikaze:9e6,bomber:70e6,minise:6e6,mini2:9e6,mini3:12e6,mini4:20e6,mini5:25e6,neo:5e6,flip:9e6,spark:5e6,air2s:22e6,air3s:30e6,mavic3:55e6,mavic4:60e6,phantom4:35e6,inspire3:400e6,matrice:250e6,agras:500e6,e88:5e5,e58:6e5,tello:2.5e6,hs720e:6e6,f11s:4e6,atom:7e6,autel:30e6,djifpv:25e6,avata2:22e6,fpv5:8e6,racer:6e6,whoop:3e6};
 for(const k in DRONES)if(DRONES[k].diy)PRICE[k]=DRONES[k].diy.cost;
 const CAR=Object.assign({mode:null,money:10e6,debt:0,owned:{minise:{},e88:{}},job:null,lastInt:Date.now(),earned:0,jobsDone:0,board:null},store.get('fc_car',{}));const saveCar=()=>store.set('fc_car',CAR);
 const REALM=()=>CAR.mode==='real',vnd=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
@@ -2064,12 +2067,12 @@ CH.push(
   obj:[{t:'take',txt:'Cất cánh'},{t:'targets',n:5,txt:'Phá huỷ kho vũ khí'},{t:'kills',n:6,txt:'Hạ gục lính canh'}],
   outro:[['Trung tá Hùng','Kho vũ khí đã bị phá! Nhưng chúng tôi chặn được một cuộc gọi…'],['Giọng lạ','"Kế hoạch B: cướp máy bay ở sân bay Hoa Sen. Đêm nay."']]},
  {n:'Chương 10 · Đêm ở sân bay',map:'sky',dr:'flywing',
-  intro:[['Trung tá Hùng','Cậu bay cánh bay FPV tầm xa tuần tra quanh sân bay Hoa Sen và bờ biển. Báo ngay nếu thấy gì lạ.'],['Mẹo','Có thể bật LÁI TỰ ĐỘNG (nút ✈) để bay đường dài.']],
-  obj:[{t:'take',alt:30,txt:'Ném máy bay lên, bay trên 30 m'},{t:'goto',x:-5000,z:8600,r:500,txt:'Tuần tra bờ biển phía tây'},{t:'goto',x:2000,z:10000,r:500,txt:'Tuần tra bờ biển phía nam'},{t:'goto',x:6000,z:-2500,r:500,txt:'Kiểm tra thị trấn phía đông'},{t:'goto',x:0,z:60,r:600,txt:'Quay về sân bay Hoa Sen'}],
+  intro:[['Trung tá Hùng','Cậu bay cánh bay FPV tầm xa tuần tra quanh sân bay Hoa Sen và bờ biển. Báo ngay nếu thấy gì lạ.'],['Mẹo','Bay lên trên 90 m, bật LÁI TỰ ĐỘNG (nút ✈) rồi bấm ⏩ TUA NHANH x4/x8 để bay đường dài trong vài chục giây. Ở bản đồ lớn có trạm tiếp sóng nên không lo mất sóng.']],
+  obj:[{t:'take',alt:30,txt:'Ném máy bay lên, bay trên 30 m'},{t:'goto',x:3000,z:4800,r:600,txt:'Kiểm tra thị trấn phía nam'},{t:'goto',x:1500,z:9300,r:700,txt:'Tuần tra bờ biển'},{t:'goto',x:0,z:60,r:800,txt:'Quay về sân bay Hoa Sen'}],
   outro:[['Bạn','Thấy rồi! Một chiếc thuyền cao tốc chở thùng hàng đang chạy ra đảo Ngọc!'],['Trung tá Hùng','Đó là nhóm cuối cùng của Bóng Đêm. Cảnh sát biển đã sẵn sàng – nhưng cần người dẫn đường.']]},
- {n:'Chương 11 · Truy đuổi trên biển',map:'sky',dr:'trainer',lim:900,
-  intro:[['Trung tá Hùng','Lái máy bay tập bay ra đảo Ngọc, bay qua 3 điểm đánh dấu để dẫn tàu cảnh sát biển. Có 15 phút!'],['Mẹo','Bật lái tự động rồi gạt cần để chỉnh hướng – đỡ mỏi tay hơn nhiều.']],
-  obj:[{t:'take',alt:30,txt:'Cất cánh'},{t:'goto',x:5000,z:9500,r:600,txt:'Dẫn đường – điểm 1 trên biển'},{t:'goto',x:10000,z:12500,r:600,txt:'Dẫn đường – điểm 2'},{t:'goto',x:SKYB.x-2600,z:SKYB.z,r:700,txt:'Dẫn đường – đảo Ngọc'},{t:'landat',x:SKYB.x,z:SKYB.z,r:1800,txt:'Hạ cánh ở sân bay đảo Ngọc'}],
+ {n:'Chương 11 · Truy đuổi trên biển',map:'sky',dr:'flywing',lim:600,
+  intro:[['Trung tá Hùng','Lái cánh bay FPV ra đảo Ngọc, bay qua các điểm đánh dấu để dẫn tàu cảnh sát biển. Có 10 phút!'],['Mẹo','Lên cao trên 90 m, bật lái tự động, rồi bấm ⏩ Tua nhanh x8. Gần tới nơi thì tắt tua nhanh để hạ cánh.']],
+  obj:[{t:'take',alt:30,txt:'Cất cánh'},{t:'goto',x:8000,z:11000,r:900,txt:'Dẫn đường – điểm trên biển'},{t:'goto',x:SKYB.x-2600,z:SKYB.z,r:700,txt:'Dẫn đường – đảo Ngọc'},{t:'landat',x:SKYB.x,z:SKYB.z,r:1800,txt:'Hạ cánh ở sân bay đảo Ngọc'}],
   outro:[['Cảnh sát biển','Đã chặn được thuyền! Bắt giữ 5 đối tượng và toàn bộ hàng cấm.'],['Trung tá Hùng','Chỉ còn tên "Quạ Đen". Hắn đang ẩn ở phim trường cũ – nơi hắn từng làm diễn viên đóng thế…']]},
  {n:'Chương 12 · Cảnh quay cuối cùng',map:'film',dr:'avata2',
   intro:[['Trung tá Hùng','Phim trường có nhiều bối cảnh để trốn. Dùng Avata 2 có lồng bảo vệ, luồn qua các bối cảnh tìm hắn.'],['Trung tá Hùng','Tìm thấy thì giữ máy quay hắn 10 giây để đội đặc nhiệm ập vào.']],
@@ -2201,7 +2204,7 @@ function policeTick(dt){if(!S||!playing||ARENA.on){return}const n=S.wanted||0;if
   if(dme>(n>=4?320:220)||!PZ.see){PZ.lost+=dt;if(PZ.lost>(14+n*3)){PZ.lost=0;S.wanted=n-1;S.wpts=S.wanted?WSTAR[S.wanted-1]:0;toast(S.wanted?'Cảnh sát mất dấu – còn '+S.wanted+' sao':'✅ Đã cắt đuôi cảnh sát!',false);if(!S.wanted){policeClear();if(S.police&&!S.police.done){S.police=null;police.visible=false}}}}else PZ.lost=0}
 function wantedUI(){let w=$('wanted');if(!w){w=document.createElement('div');w.id='wanted';w.style.cssText='position:fixed;top:54px;right:14px;z-index:30;font:800 22px system-ui;letter-spacing:2px;text-shadow:0 2px 4px #000;pointer-events:none';document.body.appendChild(w)}
   const n=S&&S.wanted||0;w.style.display=n&&playing?'block':'none';w.style.opacity=PZ.lost>0&&(simT*3|0)%2?.35:1;w.innerHTML='<span style="color:#ffd23f">'+'★'.repeat(n)+'</span><span style="color:rgba(255,255,255,.35)">'+'★'.repeat(5-n)+'</span>'}
-function koTick(dt){wantedUI();apUI();if(S&&S.wanted&&S.police&&S.police.done){S.wanted=0;S.wpts=0}policeTick(dt);storyTick(dt);
+function koTick(dt){wantedUI();apUI();twUI();if(S&&S.wanted&&S.police&&S.police.done){S.wanted=0;S.wpts=0}policeTick(dt);storyTick(dt);
   // soldiers in the weapons range
   SOLD.forEach(o=>{const g=o.g;if(o.dead){if(g.userData.ko)koFly(g,dt);return}o.ph+=dt;if(S){const tr=Math.atan2(S.pos.x-g.position.x,S.pos.z-g.position.z);const near=S.pos.distanceTo(g.position)<70&&(S.motors||S.phase!=='landed');g.rotation.y+=((near?tr:o.r0)-g.rotation.y)*Math.min(1,dt*2);
     (g.userData.armP||[]).forEach(a=>a.rotation.x=near?-1.4:-.15+Math.sin(o.ph)*.05)}});
@@ -2561,11 +2564,17 @@ function stepAtti(inp,dt,m,tf,tr,tv,ty){
   const wob=.02+Math.min(1,windV.length()/spec.tol)*.07;
   S.q.setFromEuler(new T.Euler(S.pitch+Math.sin(simT*9.1)*wob,S.yaw+Math.sin(simT*3.3)*wob*.5,S.roll+Math.sin(simT*8.3)*wob,'YXZ'));
 }
+var TW=1;
+function twOK(){if(TW<=1||!spec||!spec.pl||MAP!=='sky'||S.crashed||S.phase!=='fly')return false;if(S.pos.y-surfaceAt(S.pos.x,S.pos.z)<90){TW=1;toast('Gần mặt đất – tắt tua nhanh');return false}return true}
+function twUI(){let b=$('twBtn');if(!b){b=document.createElement('button');b.id='twBtn';b.style.cssText='position:fixed;left:118px;top:118px;z-index:25;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(10,20,30,.7);color:#fff;font:800 14px system-ui';
+    b.onclick=e=>{e.stopPropagation();if(S.pos.y-surfaceAt(S.pos.x,S.pos.z)<90){toast('Bay cao trên 90 m mới tua nhanh được',true);return}TW=TW===1?4:TW===4?8:1;toast(TW>1?'⏩ Tua nhanh x'+TW+' – nên bật lái tự động':'Tốc độ thường');twUI()};document.body.appendChild(b)}
+  const show=playing&&spec&&spec.pl&&MAP==='sky'&&!S.crashed&&S.phase==='fly';b.style.display=show?'block':'none';if(!show){TW=1;return}
+  b.style.background=TW>1?'rgba(230,140,20,.9)':'rgba(10,20,30,.7)';b.textContent=TW>1?'⏩ Tua nhanh x'+TW+' (bấm đổi)':'⏩ Tua nhanh'}
 function apToggle(){if(!spec||!spec.pl)return;if(S.ap){S.ap=null;toast('Lái tự động: TẮT');apUI();return}
   if(S.phase!=='fly'||S.crashed){toast('Phải đang bay mới bật được lái tự động',true);return}
   const alt=S.pos.y-surfaceAt(S.pos.x,S.pos.z),e=new T.Euler().setFromQuaternion(S.q,'YXZ');S.mode='A';updateModeUI&&updateModeUI();
   S.ap={hdg:e.y,alt:S.pos.y+Math.max(0,(spec.pl.big?150:30)-alt),spd:spec.pl.vc,thr:null};toast('✈ Lái tự động: BẬT – giữ hướng, giữ độ cao '+Math.round(S.ap.alt-surfaceAt(S.pos.x,S.pos.z))+' m, tốc độ '+Math.round(S.ap.spd*3.6)+' km/h. Gạt cần để chỉnh hướng/độ cao.');apUI()}
-function apUI(){let b=$('apBtn');if(!b){b=document.createElement('button');b.id='apBtn';b.style.cssText='position:fixed;left:14px;top:60px;z-index:25;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(10,20,30,.7);color:#fff;font:800 14px system-ui';b.onclick=e=>{e.stopPropagation();apToggle()};document.body.appendChild(b)}
+function apUI(){let b=$('apBtn');if(!b){b=document.createElement('button');b.id='apBtn';b.style.cssText='position:fixed;left:118px;top:60px;z-index:25;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(10,20,30,.7);color:#fff;font:800 14px system-ui';b.onclick=e=>{e.stopPropagation();apToggle()};document.body.appendChild(b)}
   const show=playing&&spec&&spec.pl&&!S.crashed;b.style.display=show?'block':'none';if(!show)return;
   if(S.ap){const a=S.ap,hd=((-a.hdg*180/Math.PI)%360+360)%360;b.style.background='rgba(20,160,90,.85)';b.innerHTML='✈ LÁI TỰ ĐỘNG<br><span style="font-weight:600;font-size:11px">HDG '+Math.round(hd)+'° · ALT '+Math.round(a.alt-surfaceAt(S.pos.x,S.pos.z))+' m · '+Math.round(a.spd*3.6)+' km/h</span>'}
   else{b.style.background='rgba(10,20,30,.7)';b.innerHTML='✈ Bật lái tự động (O)'}}
@@ -2626,9 +2635,9 @@ function losBlocked(){const ax=3,ay=groundH(3,5)+1.3,az=5,bx=S.pos.x,by=S.pos.y,
   for(let i=1;i<n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=ay+(by-ay)*t,g=groundH(x,z);if(g>y){hill=1;break}if(surfaceAt(x,z)>y)bld=1}return hill?2:bld}
 function updateLinks(dt,d){S.sigT-=dt;if(S.sigT<=0){S.sigT=.25;S.blocked=losBlocked()}
   const alt=S.pos.y-groundH(S.pos.x,S.pos.z),fres=d>150&&alt<10?.08:0,rain=SET.weather==='rain'?.04:0;
-  const R=(REAL[spec.key]||spec.range*.4)*(spec.antX||1),x=d/R;S.fade=clamp((S.fade||0)+(Math.random()-.5)*dt*.5-(S.fade||0)*dt*.4,-.09,.09);
+  const R=(MAP==='sky'&&spec.pl)?1e7:(REAL[spec.key]||spec.range*.4)*(spec.antX||1),x=d/R;S.fade=clamp((S.fade||0)+(Math.random()-.5)*dt*.5-(S.fade||0)*dt*.4,-.09,.09);
   const busy=MAP==='town'&&Math.hypot(S.pos.x,S.pos.z)<260?.06:MAP==='film'?.04:0; // wifi/phones around = interference
-  const q=Math.log10(1+9*x)+(S.jam||0)+(S.blocked===2?.55:S.blocked===1?.32:0)+fres+rain+busy+(d>30?S.fade:0)+(spec.cam.wifi&&x>.5?.08:0);
+  const q=Math.log10(1+9*x)+(S.jam||0)+((MAP==='sky'&&spec.pl)?0:S.blocked===2?.55:S.blocked===1?.32:0)+((MAP==='sky'&&spec.pl)?0:fres)+rain+busy+(d>30?S.fade:0)+(spec.cam.wifi&&x>.5?.08:0);
   S.sigQ+=(q-S.sigQ)*lerpK(3,dt);
   if(spec.gps&&spec.type==='cam'&&(S.gmT=(S.gmT||0)-dt)<=0){S.gmT=.5;S.gpsMask=skyMask()}
   if(spec.gps&&spec.type==='cam'){const town=MAP==='town'&&S.pos.x>25&&S.pos.x<210&&S.pos.z<-25&&S.pos.z>-210&&alt<40,tgt=(spec.gnss||GNSS[spec.key]||16)-(town?7:0)-(SET.weather==='rain'?2:0)-(alt<1?3:0)-(S.gpsMask||0);
@@ -2666,7 +2675,7 @@ function physics(inp,dt){
   if(!spec.gps&&spec.type==='cam'&&S.phase!=='landed'&&windV.length()>spec.tol*.6)toastOnce('windt','Máy không có GPS – gió đang cuốn máy đi',true,6000);
   const speed=S.vel.length(),limit=spec.pl?4:spec.type==='fpv'?(spec.ducts?8:6):(spec.gps?3.5:4.5);
   const ob=obstacleAt(S.pos,rad());
-  if(ob){if(speed>limit)return crash('Đâm vào '+ob+' ở tốc độ '+speed.toFixed(1)+' m/s.');S.pos.x-=S.vel.x*dt*1.5;S.pos.z-=S.vel.z*dt*1.5;S.vel.x*=-.2;S.vel.z*=-.2}
+  if(ob){if(speed>limit)return crash('Đâm vào '+ob+' ở tốc độ '+kmh(speed)+' km/h ('+speed.toFixed(1)+' m/s).');S.pos.x-=S.vel.x*dt*1.5;S.pos.z-=S.vel.z*dt*1.5;S.vel.x*=-.2;S.vel.z*=-.2}
   const lh=carHit(S.pos);if(lh)return crash('Va phải '+lh+'.');
   if(WIRES.length){const w=wireHit(S.pos);if(w)return w.n==='diều'?crash('Vướng dây diều của mấy đứa nhỏ! Dây diều gần như vô hình trên camera – ngoài đời bay gần chỗ thả diều rất dễ rơi máy.','Vướng dây diều!'):crash('Vướng dây điện! Dây điện rất mảnh, cảm biến tránh vật cản gần như không thấy – ngoài đời đây là lý do rơi máy rất hay gặp.','Vướng dây điện!')}
   if(gateHit(S.pos)&&speed>(spec.ducts?4:2))return crash('Đâm vào cổng đua.');
@@ -2689,7 +2698,7 @@ function physics(inp,dt){
   if(S.sigQ<.9)S.sigLost=false;
   if(!spec.rain&&SET.weather==='rain'&&S.motors){S.rainT+=dt;if(S.rainT>45)toastOnce('rain','Máy không chống nước – nên hạ cánh sớm!',true,15000)}
   airportCheck(dt);
-  if(S.motors){const load=spec.type==='fpv'?.6+S.prop/G*.3:(S.mode==='S'||S.mode==='3'?1.3:1)+windV.length()/spec.tol*.3;S.battery-=100/(spec.flight*60)*4*load*dt;S.ftime+=dt;
+  if(S.motors){const load=spec.type==='fpv'?.6+S.prop/G*.3:(S.mode==='S'||S.mode==='3'?1.3:1)+windV.length()/spec.tol*.3;S.battery-=100/(spec.flight*60)*4*load*dt*((MAP==='sky'&&spec.pl)?.2:1);S.ftime+=dt;
     const hv=Math.hypot(S.vel.x,S.vel.z);SESSION.time+=dt;SESSION.dist+=hv*dt;SESSION.maxAlt=Math.max(SESSION.maxAlt,S.pos.y-HOME.y);SESSION.maxSpd=Math.max(SESSION.maxSpd,S.vel.length())}
   if(spec.gps&&spec.type==='cam'&&S.phase==='fly'&&!S.rth&&!S.smartRth&&S.battery<25&&Math.hypot(S.pos.x-HOME.x,S.pos.z-HOME.z)>60){S.smartRth=1;S.srT=10}
   if(S.srT>0){const b=Math.ceil(S.srT);S.srT-=dt;if(Math.ceil(S.srT)!==b||b===10&&!S.srShown){S.srShown=1;toast('Pin thấp: máy tự về nhà sau '+Math.max(0,Math.ceil(S.srT))+' giây – bấm RTH để huỷ',true)}
@@ -2870,9 +2879,9 @@ function hudExtra(h,d){const fpv=spec.type==='fpv',ground=fpv?(!S.motors&&S.cont
 function hud(dt){fpsN++;fpsT+=dt;if(fpsT>=1){$('fpsV').textContent=fpsN;adapt(fpsN/fpsT);fpsN=0;fpsT=0}
   hudT+=dt;if(hudT<.1)return;hudT=0;
   const h=S.pos.y-HOME.y-footOff(),d=Math.hypot(S.pos.x-HOME.x,S.pos.z-HOME.z);
-  $('tH').textContent=Math.max(0,h).toFixed(1);$('tD').textContent=d.toFixed(0);$('tHS').textContent=Math.hypot(S.vel.x,S.vel.z).toFixed(1);$('tVS').textContent=S.vel.y.toFixed(1);
+  $('tH').textContent=Math.max(0,h).toFixed(1);$('tD').textContent=d.toFixed(0);$('tHS').textContent=kmh(Math.hypot(S.vel.x,S.vel.z));$('tVS').textContent=S.vel.y.toFixed(1);
   $('batV').textContent=Math.ceil(S.battery)+'%';$('bat').classList.toggle('low',S.battery<20);
-  const ws=windV.length();$('windV').textContent=ws.toFixed(0);$('wind').classList.toggle('low',ws>spec.tol);
+  const ws=windV.length();$('windV').textContent=kmh(ws);$('wind').classList.toggle('low',ws>spec.tol);
   const q0=S.sigQ||0,B=q=>q<.3?4:q<.5?3:q<.72?2:q<1?1:0;
   ['sigB','vidB'].forEach(id=>{const bars=B(id==='vidB'?q0+.07:q0);const el=$(id);[...el.children].forEach((b,i)=>b.classList.toggle('on',i<bars));el.classList.toggle('low',bars<=2&&bars>0);el.classList.toggle('zero',bars===0)});
   $('batF').style.width=Math.max(0,S.battery)+'%';
@@ -2955,13 +2964,13 @@ $('bJoy').onclick=()=>{joyPref={auto:'on',on:'off',off:'auto'}[joyPref];store.se
 const QUALS={auto:'Tự động',low:'Thấp',med:'Vừa',high:'Cao',['2k']:'2K'};
 const TOG=[['realpic','Hình máy bay dùng ảnh phẳng thay cho 3D'],['sound','Âm thanh'],['limit','Giới hạn độ cao 120 m'],['avoid','Tránh vật cản (máy có cảm biến)'],['geo','Vùng cấm bay sân bay (DJI GEO)'],['life','Xe chạy, chim, máy bay'],['map','Bản đồ nhỏ'],['fps','Hiện FPS']];
 function chipsInto(id,obj,cur,fn){$(id).innerHTML=Object.keys(obj).map(k=>`<button class="chip${cur===k?' on':''}" data-v="${k}"><b>${obj[k].n||obj[k]}</b></button>`).join('');$(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
-function renderSet(){$('ws').value=SET.wind;$('wsV').textContent=SET.wind;
+function renderSet(){$('ws').value=SET.wind;$('wsV').textContent=SET.wind+' m/s ('+kmh(SET.wind)+' km/h)';
   chipsInto('quals',QUALS,SET.quality,v=>{SET.quality=v;saveSet();applyQuality();renderSet()});
   chipsInto('times',TIMES,SET.time,v=>{SET.time=v;saveSet();applyTime();renderSet()});
   chipsInto('weathers',WEATHER,SET.weather,v=>{SET.weather=v;saveSet();applyTime();renderSet()});
   $('toggles').innerHTML=TOG.map(([k,l])=>`<button class="tg${SET[k]?' on':''}" data-k="${k}"><span>${l}</span><b>${SET[k]?'Bật':'Tắt'}</b></button>`).join('');
   $('toggles').querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];saveSet();if(k==='sound'&&SET.sound)initAudio();if(k==='life')lifeGroup.visible=SET.life;renderSet()})}
-$('ws').oninput=e=>{SET.wind=+e.target.value;$('wsV').textContent=SET.wind;saveSet()};
+$('ws').oninput=e=>{SET.wind=+e.target.value;$('wsV').textContent=SET.wind+' m/s ('+kmh(SET.wind)+' km/h)';saveSet()};
 $('bSet').onclick=()=>{renderSet();$('set').classList.remove('hide')};$('bSetOk').onclick=()=>$('set').classList.add('hide');
 
 /* gamepad settings */
@@ -3061,7 +3070,7 @@ function loopBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(ARENA.on&&ARENA.team==='ground'){if(!ARENA.fov0)ARENA.fov0=camera.fov;arenaTick(dt);arFxTick(dt);if(ARENA.on){sky.position.copy(camera.position);updateRain(dt,camera);(LASTCAM=camera,renderer.render(scene,camera))}return}
   if(WALK){walkTick(dt);sky.position.copy(camera.position);updateRain(dt,camera);(LASTCAM=camera,renderer.render(scene,camera));return}
   if(!spec){camera.position.set(Math.cos(now*.00005)*110,45,Math.sin(now*.00005)*110);camera.lookAt(70,10,-70);sky.position.copy(camera.position);updateRain(dt,camera);(LASTCAM=camera,renderer.render(scene,camera));return}
-  if(RP)replayTick(dt);else if(playing){if(ADM.bat&&!S.crashed)S.battery=100;const inp=gatherInput(dt);for(let i=0;i<2;i++)physics(inp,dt/2);missionTick(dt);recTick(dt);lawTick(dt);wildTick(dt);jobTick(dt);evTick(dt);escTick(dt);warTick(dt);arenaTick(dt)}
+  if(RP)replayTick(dt);else if(playing){if(ADM.bat&&!S.crashed)S.battery=100;const inp=gatherInput(dt);const tw=twOK()?TW:1;for(let i=0;i<2*tw;i++)physics(inp,dt/2);missionTick(dt*tw);recTick(dt);lawTick(dt);wildTick(dt);jobTick(dt);evTick(dt);escTick(dt);warTick(dt);arenaTick(dt)}
   model.position.copy(S.pos);model.quaternion.copy(S.q);
   const ps=S.motors?(spec.type==='fpv'?.6+S.prop/40:.8):0;S.propA+=ps*60*dt;model.userData.props.forEach((p,i)=>{p.rotation.y=S.propA*(i%2?1:-1);const u=p.userData;if(u&&u.disc){u.disc.material.opacity=clamp(ps*.75,0,.6);u.bl.visible=ps<.5;u.disc.visible=ps>.02}});
   if(model.userData.gear){const up=S.phase==='fly'&&!S.rth&&S.pos.y-surfaceAt(S.pos.x,S.pos.z)>3;S.gearA+=((up?1:0)-S.gearA)*lerpK(2.5,dt);model.userData.gear.forEach(({side,sx})=>side.rotation.z=sx*S.gearA*38*D2R)}

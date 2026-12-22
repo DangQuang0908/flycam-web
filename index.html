@@ -329,7 +329,7 @@ body.touch .joy span{display:none}
       <button class="sec hide" id="bDji">🎮 Kết nối tay cầm DJI</button>
       <button class="sec" id="bJoy">Joystick ảo: <b id="joyState">tự động</b></button>
       <button class="sec" id="bArena" style="border-color:#ff7a1a">🎯 Đấu trường đánh chặn (online / bot)</button>
-      <button class="sec" id="bStory" style="border-color:#ffcf3f">📖 Nhiệm vụ & Cốt truyện</button><button class="sec" id="bBat">🔋 Xưởng pin độ (máy đang chọn)</button><button class="sec" id="bResetAll">🔄 Chơi lại từ đầu</button><button class="sec" id="bGunTest">🔫 Thử súng bắn drone (bản đồ đang chọn)</button>
+      <button class="sec" id="bStory" style="border-color:#ffcf3f">📖 Nhiệm vụ & Cốt truyện</button><button class="sec" id="bBatMod">🔋 Xưởng pin độ (máy đang chọn)</button><button class="sec" id="bResetAll">🔄 Chơi lại từ đầu</button><button class="sec" id="bGunTest">🔫 Thử súng bắn drone (bản đồ đang chọn)</button>
       <button class="sec" id="bWalk">🚶 Đi dạo · gặp hội nhóm</button>
       <button class="sec" id="bDiy">🔧 Xưởng tự ráp (DIY)</button>
     </div>
@@ -3154,7 +3154,7 @@ function resetOpen(){const L=$('stList');const opts=[['story','📖 Chơi lại 
   L.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const o=opts.find(x=>x[0]===b.dataset.rs);
     if(!b.dataset.ok){L.querySelectorAll('[data-rs]').forEach(x=>{delete x.dataset.ok;x.style.borderColor=''});b.dataset.ok=1;b.style.borderColor='#ff4d4d';b.querySelector('small').innerHTML='<b style="color:#ff6b6b">Bấm lần nữa để XÁC NHẬN xoá</b>';return}
     o[3].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});L.innerHTML='<div style="font:700 17px system-ui;text-align:center;padding:20px">✅ Đã reset! Đang tải lại…</div>';setTimeout(()=>location.reload(),700)})}
-$('bResetAll').onclick=resetOpen;$('bBat').onclick=batOpen;setTimeout(()=>{const r=store.get('fc_storyrun',null);if(r&&typeof r==='object'){const c=r.k==='side'?SIDE[r.i]:r.k==='hot'?HOT[r.i]:CH[r.i];if(c&&c.map===MAP)storyBegin(r.i,r.k,r.dr)}},1500);
+$('bResetAll').onclick=resetOpen;$('bBatMod').onclick=batOpen;setTimeout(()=>{const r=store.get('fc_storyrun',null);if(r&&typeof r==='object'){const c=r.k==='side'?SIDE[r.i]:r.k==='hot'?HOT[r.i]:CH[r.i];if(c&&c.map===MAP)storyBegin(r.i,r.k,r.dr)}},1500);
 buildHubs();buildRange();ambBuild();chunkInstances();applyTime();applyQuality();lifeGroup.visible=SET.life;if(CAR.bv!==3){const g2=CAR.bv!==2;CAR.bv=3;CAR.board=null;if(CAR.mode==='real'&&g2){CAR.money+=7e6;setTimeout(()=>toast('Chế độ Đời thật đã dễ hơn – tặng bạn thêm 7 triệu vốn!'),1500)}saveCar()}interest();if(!CAR.mode)$('modeSel').classList.remove('hide');if(REALM()){mission='free';if(!CAR.owned[droneKey])droneKey='minise'}renderCar();jobMark();renderMaps();renderCats();renderCards();renderMissions();renderStats();applyTouch();$('load').remove();requestAnimationFrame(loop);
 }
 </script>
